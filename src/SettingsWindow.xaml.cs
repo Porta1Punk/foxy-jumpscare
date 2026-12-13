@@ -15,7 +15,6 @@ namespace Foxy
         private readonly Action preview;
         private readonly Startup startup;
         private readonly Brush fieldBorder;
-        private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
         internal bool Editing => IsVisible && Chance.IsKeyboardFocusWithin;
         internal bool Exiting;
 
@@ -26,6 +25,10 @@ namespace Foxy
             this.preview = preview;
             this.startup = startup ?? new Startup();
             InitializeComponent();
+            DataContext = options.Text;
+            var selection = options.Language == LanguageMode.English ? English :
+                            options.Language == LanguageMode.Russian ? Russian : Automatic;
+            selection.IsChecked = true;
             Activated += (_, __) => RefreshStartup();
             RefreshStartup();
             fieldBorder = Field.BorderBrush;
@@ -37,12 +40,24 @@ namespace Foxy
 
         public void RefreshState() => Switch.IsChecked = options.Enabled;
 
+        private void LanguageChanged(object sender, RoutedEventArgs e)
+        {
+            var mode = sender == English ? LanguageMode.English :
+                       sender == Russian ? LanguageMode.Russian : LanguageMode.Auto;
+            if (mode == options.Language) return;
+            options.Language = mode;
+            DataContext = options.Text;
+            RefreshStartup();
+            FormatChance();
+            changed();
+        }
+
         private void RefreshStartup()
         {
             bool? enabled = startup.Read();
             AutoStart.IsEnabled = enabled.HasValue;
             AutoStart.IsChecked = enabled == true;
-            StartupError.Text = "Не удалось прочитать параметры автозапуска Windows.";
+            StartupError.Text = options.Text.StartupReadError;
             StartupError.Visibility = enabled.HasValue ? Visibility.Collapsed : Visibility.Visible;
         }
 
@@ -52,7 +67,7 @@ namespace Foxy
             RefreshStartup();
             if (!saved)
             {
-                StartupError.Text = "Не удалось изменить автозапуск. Проверьте права доступа и длину пути к EXE.";
+                StartupError.Text = options.Text.StartupWriteError;
                 StartupError.Visibility = Visibility.Visible;
             }
         }
@@ -71,35 +86,26 @@ namespace Foxy
             changed();
         }
 
-        private static string Estimate(int seconds)
-        {
-            if (seconds == 1) return "Скример появится каждую секунду";
-            var t = TimeSpan.FromSeconds(seconds);
-            string duration;
-            if (t.Days >= 2) duration = t.Days.ToString("N0", Russian) + " дн." + (t.Hours > 0 ? $" {t.Hours} ч." : "");
-            else if (t.TotalHours >= 1) duration = $"{(int)t.TotalHours} ч." + (t.Minutes > 0 ? $" {t.Minutes} мин." : "");
-            else if (t.Minutes > 0) duration = $"{t.Minutes} мин." + (t.Seconds > 0 ? $" {t.Seconds} с" : "");
-            else duration = $"{seconds} с";
-            return "В среднем раз в " + duration;
-        }
-
         private void FormatChance()
         {
-            Chance.Text = options.Odds.ToString("N0", Russian);
+            Chance.Text = options.Text.Number(options.Odds);
+            UpdateEstimate();
             Field.BorderBrush = fieldBorder;
         }
 
         private void BeginEdit(object sender, KeyboardFocusChangedEventArgs e)
         {
-            Chance.Text = options.Odds.ToString();
+            Chance.Text = options.Odds.ToString(CultureInfo.InvariantCulture);
             Chance.SelectAll();
             Field.BorderBrush = (Brush)Resources["Accent"];
         }
 
-        private void OddsChanged(object sender, TextChangedEventArgs e)
+        private void OddsChanged(object sender, TextChangedEventArgs e) => UpdateEstimate();
+
+        private void UpdateEstimate()
         {
             bool valid = Options.ParseOdds(Chance.Text, out int n);
-            Average.Text = valid ? Estimate(n) : "Введите целое число от 1 до 2 147 483 647";
+            Average.Text = valid ? options.Text.Estimate(n) : options.Text.InvalidOdds;
             Average.Foreground = (Brush)Resources[valid ? "Muted" : "Accent"];
         }
 

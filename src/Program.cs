@@ -60,9 +60,9 @@ namespace Foxy
             toggle.Click += (_, __) => Toggle();
             tray.ContextMenu = new Forms.ContextMenu(new[] {
                 toggle,
-                new Forms.MenuItem("Настройки…", (_, __) => OpenSettings()) { DefaultItem = true },
+                new Forms.MenuItem("", (_, __) => OpenSettings()) { DefaultItem = true },
                 new Forms.MenuItem("-"),
-                new Forms.MenuItem("Выход", (_, __) => Quit())
+                new Forms.MenuItem("", (_, __) => Quit())
             });
             tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) OpenSettings(); };
             tray.BalloonTipClicked += (_, __) => OpenSettings();
@@ -73,7 +73,7 @@ namespace Foxy
             if (!automatic && !File.Exists(path))
             {
                 welcome ??= Notify;
-                welcome("Приложение в трее. Чтобы открыть настройки, нажмите на лису рядом с часами или в меню скрытых значков.");
+                welcome(options.Text.Welcome);
                 SaveNow();
             }
         }
@@ -98,15 +98,18 @@ namespace Foxy
             if (player == null)
             {
                 player = new Playback();
-                player.AudioFailed += () => Notify("Не удалось воспроизвести звук. Проверьте устройство вывода.");
+                player.AudioFailed += () => Notify(options.Text.AudioError);
             }
             player.Play(options.Volume);
         }
 
         private void RefreshState()
         {
-            toggle.Text = options.Enabled ? "Выключить скример" : "Включить скример";
-            tray.Text = options.Enabled ? "Foxy Jumpscare • Включён" : "Foxy Jumpscare • Выключен";
+            var text = options.Text;
+            toggle.Text = options.Enabled ? text.Disable : text.Enable;
+            tray.ContextMenu.MenuItems[1].Text = text.Settings;
+            tray.ContextMenu.MenuItems[3].Text = text.Exit;
+            tray.Text = "Foxy Jumpscare • " + (options.Enabled ? text.On : text.Off);
             tray.Icon = options.Enabled ? active : inactive;
             settings?.RefreshState();
             if (options.Enabled) timer.Start();
@@ -127,7 +130,7 @@ namespace Foxy
         private void SaveNow()
         {
             save.Stop();
-            if (!options.Save(path)) Notify("Не удалось сохранить настройки в папке приложения.");
+            if (!options.Save(path)) Notify(options.Text.SaveError);
         }
 
         public void OpenSettings()

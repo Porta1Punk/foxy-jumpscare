@@ -12,6 +12,29 @@
  <Window.Resources>
   <SolidColorBrush x:Key="Accent" Color="#FF805F"/>
   <SolidColorBrush x:Key="Muted" Color="#B7B6C2"/>
+  <Style TargetType="RadioButton">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Foreground" Value="#CDCBD5"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="RadioButton">
+      <Border x:Name="Segment" Background="Transparent" CornerRadius="5" Height="30">
+       <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Segment" Property="Background" Value="#37373F"/>
+       </Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Segment" Property="Background" Value="#4C4C58"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style TargetType="Button">
    <Setter Property="Height" Value="40"/>
    <Setter Property="Cursor" Value="Hand"/>
@@ -87,8 +110,8 @@
      <TextBlock Text="Foxy Jumpscare" FontWeight="SemiBold" FontSize="21" VerticalAlignment="Center" Margin="12,0,0,0"/>
     </StackPanel>
     <Button HorizontalAlignment="Right" Width="32" Height="32" Margin="0,0,-8,0"
-            WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="Закрыть в трей"
-            ToolTip="Свернуть в трей" Click="HideSettings">
+            WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{Binding Minimize}"
+            ToolTip="{Binding Minimize}" Click="HideSettings">
      <Button.Style>
       <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
        <Setter Property="Background" Value="Transparent"/>
@@ -101,21 +124,20 @@
     </Button>
    </Grid>
    <Border Height="1" Background="#36363E"/>
-   <CheckBox x:Name="Switch" Click="Toggle" FontSize="16" FontWeight="SemiBold"
-             AutomationProperties.Name="Случайный скример">
+   <CheckBox x:Name="Switch" Click="Toggle" FontSize="16" FontWeight="SemiBold">
     <CheckBox.Style>
      <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-      <Setter Property="Content" Value="Скример выключен"/>
+      <Setter Property="Content" Value="{Binding Off}"/>
       <Style.Triggers>
        <Trigger Property="IsChecked" Value="True">
-        <Setter Property="Content" Value="Скример включён"/>
+        <Setter Property="Content" Value="{Binding On}"/>
        </Trigger>
       </Style.Triggers>
      </Style>
     </CheckBox.Style>
    </CheckBox>
    <Grid Margin="0,24,0,0">
-    <Label Target="{Binding ElementName=Level}" Foreground="#F6F5F7" Padding="0" Content="Громкость"/>
+    <Label Target="{Binding ElementName=Level}" Foreground="#F6F5F7" Padding="0" Content="{Binding Volume}"/>
     <TextBlock x:Name="Percent" HorizontalAlignment="Right" FontWeight="SemiBold"/>
    </Grid>
    <Slider x:Name="Level" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
@@ -145,9 +167,9 @@
     </Slider.Template>
    </Slider>
    <Grid Margin="0,20,0,0">
-    <Label Target="{Binding ElementName=Chance}" Content="Шанс в секунду" Foreground="#F6F5F7" Padding="0" VerticalAlignment="Center"/>
+    <Label Target="{Binding ElementName=Chance}" Content="{Binding Chance}" Foreground="#F6F5F7" Padding="0" VerticalAlignment="Center"/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-     <TextBlock VerticalAlignment="Center" Margin="0,0,10,0" Text="1 из"/>
+     <TextBlock VerticalAlignment="Center" Margin="0,0,10,0" Text="{Binding OneIn}"/>
      <Border x:Name="Field" CornerRadius="6" Background="#28282F" BorderBrush="#484850" BorderThickness="1">
       <TextBox x:Name="Chance" Width="134" Height="36" Background="Transparent" BorderThickness="0"
                CaretBrush="White" SelectionBrush="#E06F55" Foreground="White" Padding="6,0"
@@ -157,20 +179,30 @@
     </StackPanel>
    </Grid>
    <TextBlock x:Name="Average" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,8,0,0"/>
-   <CheckBox x:Name="AutoStart" Content="Запускать при входе в Windows" Click="ToggleStartup"/>
+   <CheckBox x:Name="AutoStart" Content="{Binding Start}" Click="ToggleStartup"/>
    <TextBlock x:Name="StartupError" Visibility="Collapsed" Foreground="{StaticResource Accent}"
               FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0"/>
-   <Grid Margin="0,28,0,0">
+   <Grid Margin="0,20,0,0">
+    <TextBlock Text="{Binding Language}" VerticalAlignment="Center"/>
+    <Border Background="#28282F" CornerRadius="8" Padding="3" HorizontalAlignment="Right">
+     <UniformGrid Rows="1" Width="240" AutomationProperties.Name="{Binding Language}">
+      <RadioButton x:Name="Automatic" Content="{Binding Auto}" ToolTip="{Binding AutoHint}" Checked="LanguageChanged"/>
+      <RadioButton x:Name="Russian" Content="Русский" Checked="LanguageChanged"/>
+      <RadioButton x:Name="English" Content="English" Checked="LanguageChanged"/>
+     </UniformGrid>
+    </Border>
+   </Grid>
+   <Grid Margin="0,24,0,0">
     <Grid.ColumnDefinitions>
      <ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
-    <Button Click="Preview" ToolTip="Показать скример с выбранной громкостью">
+    <Button Click="Preview" ToolTip="{Binding PreviewHint}" AutomationProperties.Name="{Binding Preview}">
      <StackPanel Orientation="Horizontal">
       <Path Data="M 0,0 L 10,6 L 0,12 Z" Fill="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
-      <TextBlock Text="Проверить"/>
+      <TextBlock Text="{Binding Preview}"/>
      </StackPanel>
     </Button>
-    <Button Grid.Column="2" Content="Свернуть в трей" Click="HideSettings"
+    <Button Grid.Column="2" Content="{Binding Minimize}" Click="HideSettings"
             Background="{StaticResource Accent}" Foreground="#26130E"/>
    </Grid>
   </StackPanel>

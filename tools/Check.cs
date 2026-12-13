@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -43,7 +44,20 @@ namespace Foxy
         private static async Task Test()
         {
             var path = Path.GetFullPath("build/test.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             Assert(new Options().Odds == 100000, "Default chance 1 in 100000");
+            File.WriteAllLines(path, new[] { "740", "31", "True" });
+            var old = Options.Load(path);
+            Assert(old.Odds == 740 && old.Enabled && old.Volume == 31 && old.Language == LanguageMode.Auto,
+                   "Upgrade from v1.0.0 keeps user preferences");
+            foreach (string name in new[] { "ru-RU", "ru", "en-US", "ja-JP", "de-DE", "uk-UA" })
+            {
+                var culture = CultureInfo.GetCultureInfo(name);
+                var text = UiText.For(LanguageMode.Auto, culture);
+                Assert(text.Settings == (name.StartsWith("ru") ? "Настройки…" : "Settings…"), "Auto " + name);
+            }
+            Assert(Options.ParseOdds("2,147,483,647", out int max) && max == int.MaxValue &&
+                   !Options.ParseOdds("12,5", out _), "English grouping and invalid decimals");
             var options = new Options { Odds = 1, Volume = 0 };
             Assert(options.Save(path) && Options.Load(path).Odds == 1, "Save and load");
             Assert(!Options.ParseOdds("0", out _) && !Options.ParseOdds("-1", out _) &&
@@ -65,13 +79,32 @@ namespace Foxy
                    "26 frames, WAV and volume 0 / 20 / 100");
             string keyPath = @"Software\FoxyJumpscareTest-" + Guid.NewGuid().ToString("N");
             var startup = new Startup(keyPath);
-            var settings = new SettingsWindow(new Options(), () => {}, () => {}, startup) {
+            var uiOptions = new Options { Language = LanguageMode.Russian };
+            var settings = new SettingsWindow(uiOptions, () => {}, () => {}, startup) {
                 ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual,
                 Left = -30000, Top = -30000
             };
             settings.Show();
             await Task.Delay(150);
             Screenshot(settings, "settings");
+            Assert((string)settings.Switch.Content == "Скример выключен", "Russian settings");
+            settings.English.IsChecked = true;
+            await Task.Delay(60);
+            Screenshot(settings, "settings-en");
+            Assert((string)settings.Switch.Content == "Jumpscares off" && settings.Chance.Text == "100,000" &&
+                   settings.Average.Text.Contains("27 h 46 min") && uiOptions.Language == LanguageMode.English,
+                   "Instant English switch and localized time");
+            string languagePath = path + ".lang";
+            Assert(uiOptions.Save(languagePath) && Options.Load(languagePath).Language == LanguageMode.English,
+                   "Manual language survives restart");
+            File.Delete(languagePath);
+            settings.Automatic.IsChecked = true;
+            Assert(uiOptions.Language == LanguageMode.Auto && settings.DataContext == uiOptions.Text,
+                   "Restore automatic mode");
+            settings.Russian.IsChecked = true;
+            await Task.Delay(50);
+            Assert((string)settings.Switch.Content == "Скример выключен" && settings.Average.Text.Contains("мин."),
+                   "Switch back without restart");
             try
             {
                 Assert(settings.AutoStart.IsChecked == false, "Startup disabled by default");
@@ -113,6 +146,15 @@ namespace Foxy
             typeof(TrayController).GetField("player", Fields).SetValue(controller, player);
             var tray = Get<Forms.NotifyIcon>(controller, "tray");
             var timer = Get<DispatcherTimer>(controller, "timer");
+            var actual = Get<Options>(controller, "options");
+            actual.Language = LanguageMode.English;
+            controller.Toggle();
+            Assert(tray.ContextMenu.MenuItems[0].Text == "Disable jumpscares" &&
+                   tray.ContextMenu.MenuItems[1].Text == "Settings…" && tray.Text.Contains("Jumpscares on"), "English tray");
+            actual.Language = LanguageMode.Russian;
+            controller.Toggle();
+            Assert(tray.ContextMenu.MenuItems[0].Text == "Включить скример" &&
+                   tray.ContextMenu.MenuItems[3].Text == "Выход", "Russian tray");
             Assert(tray.Visible && tray.Icon != null && !timer.IsEnabled, "Tray starts disabled");
             tray.ContextMenu.MenuItems[0].PerformClick();
             Assert(timer.IsEnabled && timer.Interval == TimeSpan.FromSeconds(1), "Enable and 1 s timer");
