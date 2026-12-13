@@ -2,31 +2,6 @@
 
 [Русский](#русский) · [English](#english)
 
-## Русский
-
-Фокси из Five Nights at Freddy’s внезапно появляется поверх окон со звуком. Программа работает в трее Windows и каждую секунду проверяет заданный шанс.
-
-**[Скачать для Windows](https://github.com/Porta1Punk/foxy-jumpscare/releases/latest/download/Foxy-Jumpscare.exe)** · Один EXE без установки · .NET Framework 4.8+
-
-![Настройки Foxy Jumpscare с регулировкой громкости, шанса и автозапуска](docs/settings.png)
-
-### Как пользоваться
-
-1. Запустите EXE и нажмите на лису в трее рядом с часами. Если значок скрыт, раскройте меню значков.
-2. Установите громкость и шанс. По умолчанию это 20% и 1 из 100 000 в секунду. Кнопка **Проверить** сразу покажет скример со звуком.
-3. Включите скример и сверните окно в трей. Для автозапуска включите **Запускать при входе в Windows**.
-
-По умолчанию выбран режим **Авто**. Если интерфейс Windows на русском, программа откроется на русском. Для всех остальных языков Windows она выберет английский. В разделе **Язык** можно выбрать **Русский** или **English** вручную без перезапуска.
-
-Настройки сохраняются автоматически. Правый щелчок по лисе открывает меню, где можно выключить скример или выйти из программы.
-
-<details>
-<summary>Сборка из исходников</summary>
-
-Понадобятся .NET SDK 8 и .NET Framework 4.8 Developer Pack. Выполните в корне проекта `dotnet build src/Foxy.csproj -c Release`. Готовый EXE появится в `src/bin/Release/net48`.
-
-</details>
-
 ## English
 
 Foxy from Five Nights at Freddy’s suddenly appears over your windows with a jumpscare sound. The app runs in the Windows system tray and checks once per second whether to play a jumpscare.
@@ -49,5 +24,30 @@ Settings are saved automatically. Right-click the fox to turn off jumpscares or 
 <summary>Build from source</summary>
 
 Install the .NET 8 SDK and .NET Framework 4.8 Developer Pack. Run `dotnet build src/Foxy.csproj -c Release` from the project root. The EXE will be in `src/bin/Release/net48`.
+
+</details>
+
+## Русский
+
+Фокси из Five Nights at Freddy’s внезапно появляется поверх окон со звуком. Программа работает в трее Windows и каждую секунду проверяет заданный шанс.
+
+**[Скачать для Windows](https://github.com/Porta1Punk/foxy-jumpscare/releases/latest/download/Foxy-Jumpscare.exe)** · Один EXE без установки · .NET Framework 4.8+
+
+![Настройки Foxy Jumpscare с регулировкой громкости, шанса и автозапуска](docs/settings.png)
+
+### Как пользоваться
+
+1. Запустите EXE и нажмите на лису в трее рядом с часами. Если значок скрыт, раскройте меню значков.
+2. Установите громкость и шанс. По умолчанию это 20% и 1 из 100 000 в секунду. Кнопка **Проверить** сразу покажет скример со звуком.
+3. Включите скример и сверните окно в трей. Для автозапуска включите **Запускать при входе в Windows**.
+
+По умолчанию выбран режим **Авто**. Если интерфейс Windows на русском, программа откроется на русском. Для всех остальных языков Windows она выберет английский. В разделе **Язык** можно выбрать **Русский** или **English** вручную без перезапуска.
+
+Настройки сохраняются автоматически. Правый щелчок по лисе открывает меню, где можно выключить скример или выйти из программы.
+
+<details>
+<summary>Сборка из исходников</summary>
+
+Понадобятся .NET SDK 8 и .NET Framework 4.8 Developer Pack. Выполните в корне проекта `dotnet build src/Foxy.csproj -c Release`. Готовый EXE появится в `src/bin/Release/net48`.
 
 </details>
