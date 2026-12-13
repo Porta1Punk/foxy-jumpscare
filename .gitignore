@@ -1,0 +1,7 @@
+/build/
+/src/bin/
+/src/obj/
+/Foxy Jumpscare.exe
+/.vs/
+*.user
+__pycache__/

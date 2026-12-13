@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Foxy Jumpscare</AssemblyName>
+    <RootNamespace>Foxy</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationIcon>Assets\fox.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Foxy.Program</StartupObject>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\fox.png" />
+    <EmbeddedResource Include="Assets\clip.gz;Assets\fox.ico;Assets\off.ico">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <PropertyGroup Condition="'$(SmokeTest)' == 'true'">
+    <StartupObject>Foxy.Check</StartupObject>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Check</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(SmokeTest)' == 'true'">
+    <Compile Include="..\tools\Check.cs"/>
+  </ItemGroup>
+</Project>
